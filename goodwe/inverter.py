@@ -266,6 +266,26 @@ class Inverter(ABC):
         raise NotImplementedError()
 
     @abstractmethod
+    async def get_offgrid_battery_dod(self) -> int:
+        """
+        Get the On-Grid Battery DoD
+        0% - 95%
+        """
+        raise NotImplementedError()
+
+    @abstractmethod
+    async def set_offgrid_battery_dod(self, dod: int) -> None:
+        """
+        BEWARE !!!
+        This method modifies On-Grid Battery DoD parameter accessible to installers only.
+        Use with caution and at your own risk !
+
+        Set the On-Grid Battery DoD
+        0% - 95%
+        """
+        raise NotImplementedError()
+
+    @abstractmethod
     def sensors(self) -> tuple[Sensor, ...]:
         """
         Return tuple of sensor definitions

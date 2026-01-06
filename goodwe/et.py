@@ -349,6 +349,7 @@ class ET(Inverter):
         Integer("shadow_scan", 45251, "Shadow Scan", "", Kind.PV),
         Integer("backup_supply", 45252, "Backup Supply", "", Kind.UPS),
         Integer("unbalanced_output", 45264, "Unbalanced Output", "", Kind.AC),
+        Integer("battery_backup_recovery_soc", 45287, "Battery Recovery SOC after backup", "%", Kind.BAT),
         Integer("pen_relay", 45288, "PE-N Relay", "", Kind.AC),
 
         Integer("battery_capacity", 45350, "Battery Capacity", "Ah", Kind.BAT),
@@ -385,6 +386,8 @@ class ET(Inverter):
         ByteH("eco_mode_3_switch", 47526, "Eco Mode Group 3 Switch"),
         EcoModeV1("eco_mode_4", 47527, "Eco Mode Group 4"),
         ByteH("eco_mode_4_switch", 47530, "Eco Mode Group 4 Switch"),
+
+        Integer("battery_soc_max", 47760, "Battery Maximum SOC", "%", Kind.BAT),
 
         # Direct BMS communication for EMS Control
         Integer("bms_version", 47900, "BMS Version"),
@@ -796,6 +799,13 @@ class ET(Inverter):
     async def set_ongrid_battery_dod(self, dod: int) -> None:
         if 0 <= dod <= 100:
             await self.write_setting('battery_discharge_depth', 100 - dod)
+
+    async def get_offgrid_battery_dod(self) -> int:
+        return 100 - await self.read_setting('battery_discharge_depth_offline')
+
+    async def set_offgrid_battery_dod(self, dod: int) -> None:
+        if 0 <= dod <= 100:
+            await self.write_setting('battery_discharge_depth_offline', 100 - dod)
 
     def _get_sensor(self, sensor_id: str) -> Sensor | None:
         if self._sensors_map is None:
